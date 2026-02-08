@@ -1,68 +1,44 @@
 ---
 name: regex-helper
-description: Generate regex patterns from plain English descriptions like 'email address' or 'date in MM/DD/YYYY format'.
+description: Converts plain English descriptions into regex patterns using a built-in pattern library with fuzzy keyword matching
 version: 0.1.0
 license: Apache-2.0
+tags:
+  - regex
+  - utility
+  - text-processing
+  - pattern-matching
 ---
 
 # regex-helper
 
-Generate regex patterns from plain English descriptions.
+A tool that translates plain English descriptions into working regex patterns.
 
-## Try It Now
-
-```bash
-./scripts/run.sh --demo
-```
-
-Output:
-
-```
-=== regex-helper demo ===
-
-  "email address"                -> [a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}
-  "URL"                          -> https?://[^\s<>"']+[^\s<>"'.,;:!?\)]
-  "date in MM/DD/YYYY format"    -> (0[1-9]|1[0-2])/(0[1-9]|[12][0-9]|3[01])/[0-9]{4}
-  "IPv4 address"                 -> (25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(...){3}
-  "phone number (US)"            -> (\+?1[-.\s]?)?\(?[0-9]{3}\)?[-.\s]?[0-9]{3}[-.\s]?[0-9]{4}
-  "hex color code"               -> #?([0-9a-fA-F]{3}){1,2}
-  "semantic version"             -> v?(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)...
-```
-
-## Real Usage
-
-Describe what you want to match:
+## Usage
 
 ```bash
-./scripts/run.sh "email address"
-# -> [a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}
+# Get a regex from a description
+./run.sh "match an email address"
+
+# Test a regex against a string
+./run.sh "email" --test="user@example.com"
+
+# List all available patterns
+./run.sh --list
+
+# Get JSON output
+./run.sh "URL" --format=json
 ```
-
-Test a regex against sample text:
-
-```bash
-./scripts/run.sh "email address" --test "Contact us at hello@example.com or support@test.org"
-# Matches:
-#   hello@example.com
-#   support@test.org
-```
-
-Get POSIX-compatible regex:
-
-```bash
-./scripts/run.sh "phone number" --flavor posix
-```
-
-## All Options
-
-| Flag | Default | Description |
-|------|---------|-------------|
-| DESCRIPTION | (required) | Plain English description of what to match |
-| --test TEXT | - | Test the regex against sample text |
-| --flavor | pcre | Regex flavor: pcre, posix, js |
-| --demo | - | Run built-in demonstration |
-| --help | - | Show usage |
 
 ## How It Works
 
-Maps common natural language descriptions to curated, tested regex patterns. Supports 20+ pattern types including emails, URLs, dates, IPs, phone numbers, UUIDs, semantic versions, and more. Patterns are optimized for accuracy over permissiveness.
+The tool maintains a library of ~20 common regex patterns. When you provide a
+description, it tokenizes your input into keywords and scores each pattern in the
+library by how many of its keywords appear in your description. The highest-scoring
+pattern is returned along with an explanation and example matches.
+
+## Exit Codes
+
+- `0` - Pattern found (and test passed, if --test was used)
+- `1` - No matching pattern found, or --test string did not match
+- `2` - Error (invalid arguments, empty input, etc.)
